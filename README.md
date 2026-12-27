@@ -4,7 +4,7 @@
 
 **Pip** is an AI-powered multi-stop navigation web app built around **St. John's, NL** (with dynamic reverse-geocoded city detection anywhere). Pip turns natural-language text or voice requests into verified, constraint-checked journeys following one core engineering rule:
 
-> **The moel proposes and narrates. Deterministic TS functions validates and executes. AI never invents places, coordinates, ratings, prices, hours, distances, or ETAs. except for estimated stop times.**
+> **The model proposes and narrates. Deterministic TS functions validates and executes. AI never invents places, coordinates, ratings, prices, hours, distances, or ETAs. except for estimated stop times.**
 
 ---
 
