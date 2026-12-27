@@ -47,10 +47,6 @@ export async function synthesizeSpeech(params: {
     const contentType = result.audio.mediaType || 'audio/wav';
     const latencyMs = Date.now() - startedAt;
 
-    console.log(
-      `🎙️ [TTS] model=${TTS_MODEL} voice=${params.voice} bytes=${buffer.length} ms=${latencyMs}`,
-    );
-
     return {
       buffer,
       contentType,

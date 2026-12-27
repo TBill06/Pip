@@ -401,13 +401,6 @@ export async function planTripWithAgent(
     reverseGeocodeCity(req.origin),
   ]);
 
-  console.log('\n══════════════════════════════════════════════════');
-  console.log(`🧭 [PLAN START] req=${requestId.slice(0, 8)} city="${cityName}" mode=${req.travelMode} persona=${persona}`);
-  console.log(`   msg: "${req.message}"`);
-  console.log(`   history: ${req.conversationHistory.length} | lastCandidates: ${lastCandidates.length} | selectedDest: ${req.selectedDestination?.name ?? 'none'}`);
-  console.log(`   prefs: ${appliedPreferences.length ? appliedPreferences.map((p) => `${p.key}=${p.value}`).join(', ') : 'none'}`);
-  console.log(`   flags: retry=${req.simulateToolFailure} timeout=${req.simulateAiTimeout} inject=${req.simulateInjection}`);
-
   const avoidTolls =
     appliedPreferences.some(
       (p) => /toll/i.test(`${p.key} ${p.value}`) && !/false|allow/i.test(p.value),
@@ -515,14 +508,6 @@ CRITICAL RULES:
     if (plan.action === 'ready_to_plan' && !req.selectedDestination && destIsOwnCity && plan.requestedStops.length > 0) {
       const lastStop = plan.requestedStops.pop()!;
       plan.destinationQuery = lastStop.query;
-      console.log(`🎯 [ERRAND PROMOTE] No separate destination — promoted "${lastStop.query}" as final destination`);
-    }
-
-    console.log(
-      `🧠 [DECISION] action=${plan.action} destQuery="${plan.destinationQuery ?? ''}" via="${plan.viaCorridorQuery ?? ''}" avoidHwys=${plan.avoidHighways} stops=${plan.requestedStops.length}`,
-    );
-    for (const st of plan.requestedStops) {
-      console.log(`   • stop="${st.stopType}" query="${st.query}" stay=${st.estimatedMinutes}m pos=${st.positionHint}`);
     }
 
     trace.push({
@@ -621,8 +606,6 @@ CRITICAL RULES:
         retries,
         summary: finalAnswer,
       });
-      console.log(`✅ [PLAN END] type=answer latency=${latencyMs}ms summary="${finalAnswer}"`);
-      console.log('══════════════════════════════════════════════════\n');
       return resObj;
     }
 
@@ -670,8 +653,6 @@ CRITICAL RULES:
         requestId, outcomeType: 'clarify', latencyMs, inputTokens, outputTokens,
         estCostUsd: resObj.metrics.estCostUsd, toolsCalled: trace, retries, summary: resObj.summary,
       });
-      console.log(`✅ [PLAN END] type=clarify latency=${latencyMs}ms hits=${candidates.length}`);
-      console.log('══════════════════════════════════════════════════\n');
       return resObj;
     }
 
@@ -688,11 +669,6 @@ CRITICAL RULES:
           .toLowerCase()
           .includes(req.selectedDestination.name.toLowerCase()),
     );
-    if (selectedIsActuallyAStop) {
-      console.log(
-        `🛡️ [DEST GUARD] Kept destination="${plan.destinationQuery}" — "${req.selectedDestination!.name}" is a stop, not final destination`,
-      );
-    }
     let destination: PlaceCandidate | undefined = selectedIsActuallyAStop
       ? undefined
       : req.selectedDestination;    // Round-trip safety: NEVER pass literal "home" / "current location" to Google Places
@@ -712,7 +688,6 @@ CRITICAL RULES:
         types: ['home'],
         source: 'google_geocoding',
       };
-      console.log('🏠 [ROUND TRIP] Recognized "home" → returning to user origin (skipped Places search)');
     }
     if (!destination && plan.destinationQuery) {
       const t0 = Date.now();
@@ -730,9 +705,6 @@ CRITICAL RULES:
         if (destination && destination.source === 'google_geocoding') {
           const resolvedLow = destination.name.trim().toLowerCase();
           if (resolvedLow === normCity || resolvedLow === cityName.toLowerCase()) {
-            console.log(
-              `🛡️ [DEST GUARD] Rejected broad city collapse "${destination.name}" for query "${plan.destinationQuery}"`,
-            );
             destination = undefined;
           }
         }
@@ -747,10 +719,6 @@ CRITICAL RULES:
         attempts: 1,
       });
     }
-
-    console.log(
-      `🏁 [DEST RESOLVED] name="${destination?.name ?? 'NONE'}" source=${destination?.source ?? 'none'} photoRef=${destination?.photoRef ? 'YES' : 'NO'}`,
-    );
 
     if (destination && !destination.photoRef && destination.placeId !== 'user-origin-home') {
       try {
@@ -817,7 +785,6 @@ CRITICAL RULES:
         if (viaHits[0]) {
           viaPoints = [viaHits[0].location];
           viaCorridorName = viaHits[0].name;
-          console.log(`🚧 [VIA CORRIDOR] passing through "${viaCorridorName}" (no stop)`);
         }
       } catch {
         // Non-fatal
@@ -959,7 +926,6 @@ CRITICAL RULES:
           retries,
           summary: msg,
         });
-        console.log(`🔒 [CLOSED GUARD] Warned user about "${closed.name}" (openNow=false)`);
         break;
       }
 
@@ -1012,9 +978,6 @@ CRITICAL RULES:
       req.message,
       req.conversationHistory,
       req.mustArriveByOverride,
-    );
-    console.log(
-      `⏰ [DEADLINE] ${deadlineIso ? new Date(deadlineIso).toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' }) : 'none'}`,
     );
 
     const tOpt = Date.now();
@@ -1132,8 +1095,6 @@ CRITICAL RULES:
       requestId, outcomeType: resObj.type, latencyMs, inputTokens, outputTokens,
       estCostUsd, toolsCalled: trace, retries, summary: resObj.summary,
     });
-    console.log(`✅ [PLAN END] type=${resObj.type} latency=${latencyMs}ms summary="${resObj.summary}"`);
-    console.log('══════════════════════════════════════════════════\n');
     return resObj;
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Unknown planner error';

@@ -154,16 +154,12 @@ function pickBestStopSet(
     }));
     scored.sort((a, b) => b.score - a.score);
 
-    console.log(`📊 [SCORE] stop="${req.stopType}" pos=${req.positionHint ?? 'any'} top candidates:`);
     for (const item of scored.slice(0, 4)) {
       const dKm =
         haversineKm(origin, item.place.location) +
         haversineKm(item.place.location, dest) -
         haversineKm(origin, dest);
       const proj = routeProjection(origin, dest, item.place.location);
-      console.log(
-        `   • ${item.place.name}: score=${item.score.toFixed(1)} (detour=${dKm.toFixed(2)}km proj=${proj.toFixed(2)} ★${item.place.rating ?? '?'})`,
-      );
     }
 
     return { req, top: scored.slice(0, 8) };
@@ -216,10 +212,6 @@ function pickBestStopSet(
         }
       }
     }
-    const pairDist = haversineKm(bestPair[0]!.place.location, bestPair[1]!.place.location);
-    console.log(
-      `🔗 [PAIR PICKED] "${bestPair[0]!.place.name}" + "${bestPair[1]!.place.name}" (apart=${pairDist.toFixed(2)}km score=${bestScore.toFixed(1)})`,
-    );
     return bestPair;
   }
   return ranked.map((r) => ({ req: r.req, place: r.top[0]!.place }));
@@ -372,12 +364,7 @@ export async function optimizeTrip(input: OptimizerInput): Promise<OptimizerResu
     reorderNote = movedStop
       ? `${movedStop.place.name} is much closer to ${input.destination.name}, so I put it later along the route to save about ${backtrackKm.toFixed(1)} kilometres of backtracking.`
       : `Reordered the stops along the smoothest path to save about ${backtrackKm.toFixed(1)} kilometres of backtracking.`;
-    console.log(`🧠 [ANTI-BACKTRACK] ${reorderNote}`);
   }
-
-  console.log(
-    `🔀 [STOP ORDER] ${bestOrder.length ? bestOrder.map((x) => `${x.place.name}(${x.req.positionHint ?? 'any'})`).join(' → ') : 'direct (no stops)'}`,
-  );
 
   const totalStopMinutes = bestOrder.reduce((sum, s) => sum + s.req.estimatedStayMin, 0);
   const totalStopSeconds = totalStopMinutes * 60;

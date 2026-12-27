@@ -52,11 +52,6 @@ export async function generateStructured<T>(params: {
   const latencyMs = Date.now() - startedAt;
   const estCostUsd = calculateTextCostUsd(inputTokens, outputTokens);
 
-  console.log(
-    `\n🤖 [AI] model=${env.AI_MODEL} ms=${latencyMs} tokens=${inputTokens}in/${outputTokens}out cost=$${estCostUsd.toFixed(6)}`,
-  );
-  console.log('🤖 [AI OUTPUT]', JSON.stringify(result.output, null, 2));
-
   return {
     data: result.output,
     model: env.AI_MODEL,
@@ -90,9 +85,5 @@ export async function generateNaturalText(params: {
   const outputTokens = result.usage?.outputTokens ?? 0;
   const latencyMs = Date.now() - startedAt;
   const text = result.text.trim();
-
-  console.log(
-    `💬 [NARRATE] ms=${latencyMs} tokens=${inputTokens}in/${outputTokens}out "${text}"`,
-  );
   return { text, inputTokens, outputTokens, latencyMs };
 }

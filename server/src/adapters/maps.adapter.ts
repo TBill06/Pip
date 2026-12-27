@@ -63,7 +63,6 @@ export async function reverseGeocodeCity(coords: Coordinates): Promise<string> {
     };
     const city = data.results?.[0]?.formatted_address || "St. John's, NL";
     cityCache.set(cacheKey, city);
-    console.log(`🌍 [City] resolved (${cacheKey}) → "${city}"`);
     return city;
   } catch {
     return "St. John's, NL";
@@ -104,7 +103,6 @@ export async function geocodePlace(
   };
 
   if (data.status === 'ZERO_RESULTS') {
-    console.log(`📍 [Geocode] query="${query}" hits=0`);
     return [];
   }
   if (data.status !== 'OK') {
@@ -122,9 +120,6 @@ export async function geocodePlace(
   });
 
   const usable = specificResults.length > 0 ? specificResults : data.results;
-  console.log(
-    `📍 [Geocode] query="${query}" total=${data.results.length} specific=${specificResults.length} top="${usable[0]?.formatted_address ?? 'NONE'}"`,
-  );
 
   return usable.slice(0, 5).map((r) => ({
     placeId: r.place_id,
@@ -213,22 +208,6 @@ export async function searchPlaces(params: {
       photos?: Array<{ name?: string }>;
     }>;
   };
-
-  console.log(
-    `🔎 [Places] query="${params.query}" center=(${params.near.lat.toFixed(4)},${params.near.lng.toFixed(4)}) r=${radius}m hits=${data.places?.length ?? 0}`,
-  );
-  if (data.places?.length) {
-    console.log(
-      '   ↳ top:',
-      data.places
-        .slice(0, 5)
-        .map(
-          (p) =>
-            `${p.displayName?.text} (★${p.rating ?? '?'} price=${formatPriceRange(p.priceRange) ?? formatPriceLevel(p.priceLevel) ?? '?'} open=${p.currentOpeningHours?.openNow ?? '?'} photo=${p.photos?.[0]?.name ? 'YES' : 'NO'})`,
-        )
-        .join(' | '),
-    );
-  }
 
   return (data.places ?? []).map((p) => ({
     placeId: p.id,
@@ -360,10 +339,6 @@ export async function computeRoute(params: {
   const staticDurationSeconds =
     parseDurationSeconds(route.staticDuration) || durationSeconds;
 
-  console.log(
-    `🛣️ [Routes] mode=${travelMode} avoidTolls=${Boolean(params.avoidTolls)} avoidHwys=${Boolean(params.avoidHighways)} stops=${params.waypoints?.length ?? 0} via=${params.viaPoints?.length ?? 0} dist=${((route.distanceMeters ?? 0) / 1000).toFixed(1)}km dur=${Math.round(durationSeconds / 60)}m`,
-  );
-
   return {
     distanceMeters: route.distanceMeters ?? 0,
     durationSeconds,
@@ -413,6 +388,5 @@ export async function fetchPlacePhoto(
   }
   const contentType = res.headers.get('content-type') || 'image/jpeg';
   const arrayBuf = await res.arrayBuffer();
-  console.log(`🖼️ [Photo] OK ${contentType} ${arrayBuf.byteLength} bytes`);
   return { buffer: Buffer.from(arrayBuf), contentType };
 }
