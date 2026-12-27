@@ -4,7 +4,7 @@
 
 **Pip** is an AI-powered multi-stop navigation web app built around **St. John's, NL** (with dynamic reverse-geocoded city detection anywhere). Pip turns natural-language text or voice requests into verified, constraint-checked journeys following one core engineering rule:
 
-> **The LLM proposes and narrates. Deterministic TypeScript validates and executes. AI never invents places, coordinates, ratings, prices, hours, distances, or ETAs.**
+> **The moel proposes and narrates. Deterministic TS functions validates and executes. AI never invents places, coordinates, ratings, prices, hours, distances, or ETAs. except for estimated stop times.**
 
 ---
 
@@ -14,14 +14,14 @@
 - **Full-bleed Google Maps Vector Canvas** (`@vis.gl/react-google-maps`) with Light & Midnight Dark themes, a 3D orbiting welcome screen framed by a parallax cloud intro, and a persistent frosted glass card that springs smoothly from center to left rail.
 - **Location Handling:** Automatic browser geolocation on load with graceful denial fallback to Downtown St. John's, NL (`47.5615, -52.7126`).
 - **Verified Maps Integration:** Geocoding, Places API (New) (ratings, review counts, `priceRange`, `priceLevel`, `openNow`, `regularOpeningHours`, wheelchair accessibility, SSRF-safe proxied venue photos), and Routes API v2 traffic-aware routing (`DRIVE`, `WALK`, `BICYCLE`).
-- **Rich Spatial UI:** Crisp Google-sized teardrop pins anchored to exact GPS coordinates (with co-located overlap stacking), anchored frosted `PlaceCard` directly above clicked pins, cascading candidate tiles with bold distance readouts, clickable previous route plans inside chat for instant visual comparison, and a collapsible `TripBreakdownBar` with live `- / +` stop duration editing.
+- **Rich Spatial UI:** Crisp Google-sized teardrop pins anchored to exact GPS coordinates, anchored frosted `PlaceCard` directly above clicked pins, cascading candidate tiles with bold distance readouts, clickable previous route plans inside chat for instant visual comparison, and a collapsible `TripBreakdownBar` with live `- / +` stop duration editing.
 - **Persistence & Privacy Controls:** Transactional PostgreSQL saving protected by `Idempotency-Key`, plus Trip History drawer with view, reload, single-delete, and clear-all controls.
 - **60fps Live 3D Navigation HUD:** `requestAnimationFrame` look-ahead heading-up camera with shortest-angle heading lerp, live cumulative leg tracking (advancing `Next Stop` accurately), playback/scrub controls (`SIMULATED GPS`), off-route detection & recalculation preserving remaining unvisited stops, and a Classic Address Entry fallback on AI outage/timeout (>10s budget).
 
 ### Advanced AI Capabilities
 - **A. Agentic Trip-Planning Orchestrator (`planner-v2.3.0`) [Mandatory]:** Structured three-action Intent Engine (`clarify` / `answer` / `ready_to_plan`), Zod validation via `@nav/shared`, bounded retries (max 2), simulated transient tool-failure recovery, pass-through `via: true` corridors, and explicit confirmation before saving trips or committing mid-trip edits.
 - **B. Constraint-Solving & Multi-Objective Optimizer:** Pure TypeScript solver supporting arrival deadlines, `avoidTolls`, `avoidHighways`, `openNow`, wheelchair accessibility, `early`/`mid`/`late` stop intent, longest-dwell anchor search with `rankPreference: 'DISTANCE'`, true 2-stop tour detour scoring with **cluster bonus**, **anti-backtrack guard** (>2.5 km zig-zag override with honest explanation), closed-venue confirmation guardrail, and 1-click conflict fixes.
-- **C. Conversational Voice Agent:** Single persistent WebGL1 liquid-glass `VoiceOrb` flying smoothly between chat header and voice panel, instant Browser Web Speech API STT, Vercel AI SDK `generateSpeech` (`gemini-3.8-flash-lite-tts`, WAV output) with graceful `speechSynthesis` fallback, echo-cancelled **hands-free mid-sentence barge-in**, quiet-by-default chat toggle, driving-safety notice, auto-return to chat after speaking so cards remain tappable, and live **mid-trip modification** (`POST /api/agent/modify`) requiring explicit confirmation.
+- **C. Conversational Voice Agent:** Single persistent WebGL1 liquid-glass `VoiceOrb` flying smoothly between chat header and voice panel, instant Browser Web Speech API STT, Vercel AI SDK `generateSpeech` (`gemini-3.8-flash-lite-tts`, WAV output) with graceful `speechSynthesis` fallback, echo-cancelled **hands-free mid-sentence barge-in**, quiet-by-default chat toggle, driving-safety notice and live **mid-trip modification** (`POST /api/agent/modify`) requiring explicit confirmation.
 - **D. Persistent, Privacy-Aware Trip Memory:** PostgreSQL `preferences` table separated from ephemeral `conversationHistory[]`, full CRUD inside the Memory Drawer, and live applied-preference chips on route cards.
 - **F. Proactive Disruption Intelligence:** `Close Road` trigger during Live Nav explicitly labeled `SIMULATED_EVENT` (not a live DOT feed), computing a real alternate Google Routes detour via `viaPoints` while preserving every remaining unvisited stop.
 - **I. Self-Checking Eval Suite & Observability:** Automated 12-case `npm run eval` harness persisting runs to PostgreSQL `eval_runs` and auto-generating [`docs/eval-report.md`](docs/eval-report.md), plus PII-redacted `agent_traces` logging and the toggleable **Engineering Lab (`⌘E` / `Ctrl+E`)**.
@@ -67,31 +67,28 @@ cp .env.example .env
 # VITE_GOOGLE_MAPS_API_KEY, VITE_GOOGLE_MAPS_MAP_ID,
 # and optional AI_INPUT_COST_PER_M / AI_OUTPUT_COST_PER_M
 
-# 3. (Optional) Start local PostgreSQL via Docker instead of Supabase
-docker compose up -d
-
-# 4. Apply the 6-table PostgreSQL schema
+# 3. Apply the 6-table PostgreSQL schema
 npm run db:migrate
 
-# 5. Start backend (http://localhost:4000) and frontend (http://localhost:5173)
+# 4. Start backend (http://localhost:4000) and frontend (http://localhost:5173)
 npm run dev
 
-# 6. Run automated evaluation suite (generates docs/eval-report.md)
+# 5. Run automated evaluation suite (generates docs/eval-report.md)
 npm run eval
 
-# 7. Typecheck all workspaces
+# 6. Typecheck all workspaces
 npm run typecheck
 ```
 
 ---
 
 ## What I Personally Designed, Verified & AI Tools Used
-- **Personally designed, tested & verified:** Monorepo & 6-table PostgreSQL architecture, provider evaluation (staying on Google Maps Platform for ToS compliance and avoiding deprecated OpenAI standalone TTS endpoints), iterative real-world testing in St. John's (identifying and fixing Geocoding `locality` collapse, U-turn/rating scoring bias, `rankPreference: 'DISTANCE'` clustering around anchor stops, `candidateKind` destination-hijack guard, `via: true` pass-through insertion without reordering caller waypoints, closed-venue guardrail, live-route grounded Q&A, exact live leg tracking in Live Nav preserving remaining stops on off-route/closure, WebGL pin anchoring, 60fps camera lerping, and hands-free barge-in tuning), plus local end-to-end verification and evaluation reporting.
-- **AI coding tools used:** Google Gemini assistant for scaffolding, iterative debugging, shader blending, and documentation drafting. All architecture decisions, prompts, testing, and final code were reviewed and verified personally.
+- **Personally designed, tested & verified:** The Monorepo & 6-table PostgreSQL architecture, finalizing providers (staying on Google Maps Platform for ToS compliance and avoiding deprecated OpenAI standalone TTS endpoints), iterative real-world testing in St. John's (identifying and fixing Geocoding `locality` collapse, U-turn/rating scoring bias, `rankPreference: 'DISTANCE'` clustering around anchor stops, `candidateKind` destination-hijack guard, `via: true` pass-through insertion without reordering caller waypoints, closed-venue guardrail, live-route grounded Q&A, exact live leg tracking in Live Nav preserving remaining stops on off-route/closure, WebGL pin anchoring, 60fps camera lerping, and hands-free barge-in tuning), plus local end-to-end verification and evaluation reporting.
+- **AI coding tools used:** Gemini AI Studio - Google Gemini's Neon and Hydrogen models were used as chat for scaffolding, writing up functions and logic, iterative debugging, shader blending, and documentation drafting. All architecture decisions, prompts, testing, and final code were reviewed and verified personally.
 
 ---
 
 ## Documentation
-- [Architecture & AI Design Note](docs/architecture-and-ai-design.md)
-- [Security & Privacy Note](docs/security-and-privacy.md)
+- [Architecture & AI Design Doc](docs/architecture-and-ai-design.md)
+- [Security & Privacy Doc](docs/security-and-privacy.md)
 - [Evaluation & Test Report](docs/eval-report.md)
