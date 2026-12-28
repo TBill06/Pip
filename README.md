@@ -64,9 +64,12 @@ cd nav
 npm install
 
 # 2. Configure environment variables
-cp .env.example .env
-# Set DATABASE_URL, GEMINI_API_KEY, GOOGLE_MAPS_SERVER_API_KEY,
-# VITE_GOOGLE_MAPS_API_KEY, VITE_GOOGLE_MAPS_MAP_ID,
+# Create a env file and add:
+# DATABASE_URL, GEMINI_API_KEY, GOOGLE_MAPS_SERVER_API_KEY,
+# VITE_GOOGLE_MAPS_API_KEY, VITE_GOOGLE_MAPS_MAP_ID, AI_MODEL,
+# PORT=4000
+# NODE_ENV=development
+# CLIENT_ORIGIN=http://localhost:5173
 # and optional AI_INPUT_COST_PER_M / AI_OUTPUT_COST_PER_M
 
 # 3. Apply the 6-table PostgreSQL schema
@@ -86,7 +89,7 @@ npm run typecheck
 
 ## What I Personally Designed, Verified & AI Tools Used
 - **Personally designed, tested & verified:** The Monorepo & 6-table PostgreSQL architecture, finalizing providers (staying on Google Maps Platform for ToS compliance and avoiding deprecated OpenAI standalone TTS endpoints), iterative real-world testing in St. John's (identifying and fixing Geocoding `locality` collapse, U-turn/rating scoring bias, `rankPreference: 'DISTANCE'` clustering around anchor stops, `candidateKind` destination-hijack guard, `via: true` pass-through insertion without reordering caller waypoints, closed-venue guardrail, live-route grounded Q&A, exact live leg tracking in Live Nav preserving remaining stops on off-route/closure, WebGL pin anchoring, 60fps camera lerping, and hands-free barge-in tuning), plus local end-to-end verification and evaluation reporting.
-- **AI coding tools used:** Gemini AI Studio - Google Gemini's Neon and Hydrogen models were used as chat for scaffolding, writing up functions and logic, iterative debugging, shader blending, and documentation drafting. All architecture decisions, prompts, testing, and final code were reviewed and verified personally.
+- **AI coding tools used:** Gemini AI Studio - Google Gemini's Helium and Hydrogen models were used as chat for scaffolding, writing up functions and logic, iterative debugging, shader blending, and documentation drafting. All architecture decisions, prompts, testing, and final code were reviewed and verified personally.
 
 ---
 
