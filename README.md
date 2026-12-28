@@ -12,6 +12,8 @@
 
 ### Core Platform
 - **Full-bleed Google Maps Vector Canvas** (`@vis.gl/react-google-maps`) with Light & Midnight Dark themes, a 3D orbiting welcome screen framed by a parallax cloud intro, and a persistent frosted glass card that springs smoothly from center to left rail.
+> 🖥️ **Note on Display & Target Viewport:**  
+> **Pip** is designed and optimized as a **Desktop / Tablet Web Studio experience** (recommended viewport: 1280px+ width). It leverages full-screen 3D vector map camera choreography, split left-rail conversational sidecars, and docked timeline docks built for wide monitors and vehicle center-console widescreen displays. Mobile responsive refactoring is cataloged in the roadmap.
 - **Location Handling:** Automatic browser geolocation on load with graceful denial fallback to Downtown St. John's, NL (`47.5615, -52.7126`).
 - **Verified Maps Integration:** Geocoding, Places API (New) (ratings, review counts, `priceRange`, `priceLevel`, `openNow`, `regularOpeningHours`, wheelchair accessibility, SSRF-safe proxied venue photos), and Routes API v2 traffic-aware routing (`DRIVE`, `WALK`, `BICYCLE`).
 - **Rich Spatial UI:** Crisp Google-sized teardrop pins anchored to exact GPS coordinates, anchored frosted `PlaceCard` directly above clicked pins, cascading candidate tiles with bold distance readouts, clickable previous route plans inside chat for instant visual comparison, and a collapsible `TripBreakdownBar` with live `- / +` stop duration editing.
