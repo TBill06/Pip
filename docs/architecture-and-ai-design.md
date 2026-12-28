@@ -115,3 +115,4 @@ Measured across St. John's multi-turn testing:
 - **ETA Confidence:** Reflects the real delta between Google's traffic-aware `duration` and `staticDuration` rather than a trained historical ML model (**Cap E** deferred).
 - **TTS Daily Quota:** Gemini TTS free tier has a daily cap; chat defaults to quiet mode and falls back gracefully to browser `speechSynthesis`.
 - **Deferred Capabilities:** Multimodal parking-sign vision (**Cap G**), curated local-note RAG (**Cap H**), native OS/CarPlay wake-word activation, and multi-user authentication.
+- **Desktop/Widescreen Form Factor:** Optimized for desktop/laptop browsers and widescreen in-dash displays. Mobile portrait refactoring is intentionally deferred.
