@@ -60,7 +60,7 @@
 ```bash
 # 1. Clone and install workspace dependencies
 git clone <REPO_URL>
-cd nav
+cd Pip
 npm install
 
 # 2. Configure environment variables
